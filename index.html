@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Resume Craft — a clean, offline, watermark-free ATS resume builder with 3 A4 templates, live preview, instant PDF export, and JSON backup.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Resume Craft — Pure ATS Resume Builder">
+  <meta property="og:description" content="Zero signup, zero watermark, 100% local. Build a sharp single-page A4 ATS resume with 3 templates, drag-and-drop sorting, PDF export, and JSON backup.">
+  <title>Resume Craft</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span id="errorText" data-text="unexpectedError">Something went wrong while rendering.</span>
+    <div class="error-actions">
+      <button id="errorReload" type="button" data-text="reloadApp">Reload</button>
+      <button id="errorReset" type="button" data-text="resetSample">Reset to sample</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle">Resume Craft</strong>
+        <small class="app-meta" dir="ltr"><span id="version"></span><span class="beta-tag"> · Beta</span> <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="header-controls">
+        <button id="shareBtn" type="button" class="btn-ghost" data-text="share" aria-label="Share">Share</button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="btn-icon" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="Resume controls">
+      <div class="toolbar-group" id="templateGroup" role="radiogroup" aria-label="Template">
+        <button type="button" class="seg-btn" role="radio" aria-checked="true" data-template="classic" data-text="tplClassic">Classic</button>
+        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-template="modern" data-text="tplModern">Modern</button>
+        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-template="tech" data-text="tplTech">Tech</button>
+      </div>
+
+      <div class="toolbar-group accent-group" id="accentGroup" role="radiogroup" aria-label="Accent color">
+        <button type="button" class="swatch-btn" role="radio" aria-checked="false" data-accent="slate" aria-label="Slate" style="--sw:#1f2933"></button>
+        <button type="button" class="swatch-btn" role="radio" aria-checked="true" data-accent="pine" aria-label="Pine" style="--sw:#244c3d"></button>
+        <button type="button" class="swatch-btn" role="radio" aria-checked="false" data-accent="navy" aria-label="Navy" style="--sw:#1e3a5f"></button>
+        <button type="button" class="swatch-btn" role="radio" aria-checked="false" data-accent="burgundy" aria-label="Burgundy" style="--sw:#6e2b32"></button>
+      </div>
+
+      <div class="toolbar-group" id="densityGroup" role="radiogroup" aria-label="Spacing">
+        <button type="button" class="seg-btn seg-sm" role="radio" aria-checked="false" data-density="comfortable" data-text="densityLoose">Airy</button>
+        <button type="button" class="seg-btn seg-sm" role="radio" aria-checked="true" data-density="normal" data-text="densityNormal">Normal</button>
+        <button type="button" class="seg-btn seg-sm" role="radio" aria-checked="false" data-density="compact" data-text="densityTight">Tight</button>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <div class="toolbar-actions">
+        <button id="importBtn" type="button" class="btn-secondary" data-text="importJson">Import JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button id="exportBtn" type="button" class="btn-secondary" data-text="exportJson">Export JSON</button>
+        <button id="printBtn" type="button" class="btn-primary" data-text="exportPdf">Export PDF</button>
+      </div>
+    </div>
+
+    <div class="mobile-tabs" role="tablist" aria-label="View mode">
+      <button id="tabEdit" type="button" role="tab" aria-selected="true" aria-controls="editorPane" data-text="tabEdit">Edit</button>
+      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPane" data-text="tabPreview">Preview A4</button>
+    </div>
+
+    <main id="workspace" class="workspace" data-mobile-view="edit">
+      <section id="editorPane" class="editor-pane" aria-label="Resume editor">
+        <div class="editor-topbar">
+          <div class="fit-meter" id="fitMeter" role="status" aria-live="polite">
+            <span class="fit-dot" id="fitDot" aria-hidden="true"></span>
+            <span id="fitLabel">A4 · 0%</span>
+          </div>
+          <div class="editor-quick-actions">
+            <button id="sampleBtn" type="button" class="btn-subtle" data-text="loadSample">Load sample</button>
+            <button id="clearBtn" type="button" class="btn-subtle btn-danger-text" data-text="clearAll">Clear</button>
+          </div>
+        </div>
+
+        <details id="orderDetails" class="order-card">
+          <summary data-text="sectionOrder">Section order &amp; visibility</summary>
+          <p class="hint" data-text="orderHint">Drag or use arrows to reorder sections. Uncheck to hide a section.</p>
+          <ul id="sectionOrderList" class="order-list"></ul>
+        </details>
+
+        <div id="editorSections" class="editor-sections"></div>
+      </section>
+
+      <section id="previewPane" class="preview-pane" aria-label="A4 resume preview">
+        <div class="preview-status-bar">
+          <span class="preview-badge" id="previewBadge" data-text="previewA4Badge">A4 · 210 × 297 mm · ATS Clean</span>
+          <span class="preview-overflow-note" id="previewOverflowNote" hidden data-text="overflowWarning">Exceeds 1 page — try Tight spacing or trim text.</span>
+        </div>
+        <div class="preview-stage" id="previewStage">
+          <div class="a4-scale-box" id="a4ScaleBox">
+            <article id="resumeSheet" class="a4-sheet tpl-classic density-normal" style="--cv-accent:#244c3d" aria-label="Resume sheet"></article>
+            <div id="pageBreakLine" class="page-break-line" hidden aria-hidden="true">
+              <span data-text="pageBreakLabel">End of A4 Page 1</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-block">
+      <h3 data-text="helpPdfTitle">Export clean A4 PDF</h3>
+      <p data-text="helpPdfBody"></p>
+    </section>
+
+    <section class="help-block">
+      <h3 data-text="helpEditTitle">Edit, reorder &amp; backup</h3>
+      <p data-text="helpEditBody"></p>
+    </section>
+
+    <section class="help-block">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; zero watermark</h3>
+      <p data-text="helpPrivacyBody"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="resume-craft.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <span id="moreAppsSlot"></span>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
