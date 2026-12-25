@@ -26,7 +26,9 @@
 - 依專案實作調整 `tools/verify.mjs` 之更新保護測試（由範例 `count` 改為真實 `isEditingActive()`），未放寬任何檢查條件。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- （待本輪發布與同步完成後更新）
+- **GitHub 公開清單 `webApps`**：已新增為第 69 款（`app68` / `summary68`，`writingTools` 分類，`data-version-file data-beta`），並透過 `node tools/build-showcase.mjs` 產出中英展示頁與 SVG 卡片（`36/36 verify PASS`）。提交 `93a4a2d` + 發布提交 `78b11be`（`v130`），GitHub Pages 部署 `8835893414` 狀態 **`success`**（`https://peterkuo.github.io/webApps/`）。
+- **R044 主站 Sitemap 同步**：`sitemap-sync.mjs` 因本機 DNS 目前將 `peterkuo.github.io` 解析為 `202.39.62.156`（連線逾時）而回報 `state: "pending"`（`check-or-dispatch-failed`）；待網路／DNS 恢復後可重跑 `node tools/publish.mjs`（於乾淨 `webApps` `main`）或由 `pagesHome` 每日排程自動補漏。
+- **Local 清單（`catalog.local`）**：已確認原 `@catalog` 鎖 #930（`node 40676`）進程已結束且 4417 埠未監聽，依 `LOCKING.md` 以 `lock.mjs recover` 復原後完成 `node tools/catalog.mjs --add resume-craft "履歷工坊"` 登記。因目前 4417 服務未啟動且本機 DNS 連 `peterkuo.github.io` 逾時，本次未啟動常駐 `--refresh` 服務，避免再次產生逾時殘留程序。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -39,12 +41,15 @@ node tools/publish.mjs          # 乾淨 main 發布
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/resume-craft`（公開，分支 `main`）
-- Pages 來源：`main` 分支根目錄 `/`
+- 首發提交：`344ef8ba121c17154ee919330b2c57829222c244`（`v001 · Beta`）
+- Pages 來源：`main` 分支根目錄 `/`（`https_enforced: true`）
+- Pages 部署：`8835858235`（`status: "built"`, `state: "success"`，2026-12-25）
 - 正式網址：`https://peterkuo.github.io/resume-craft/`
 
 ## 如何查核線上版本與本機待發布內容
 - `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊。
 - 查驗 `https://peterkuo.github.io/resume-craft/version.js` 與首頁 `v001 · Beta by TaiOne`。
+- **本次環境註記**：本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 導致直接 HTTPS `fetch` 逾時；正式站與 `webApps` 上線狀態係透過 GitHub Pages REST API 部署紀錄驗證（皆為 `built` / `success`）。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/resume-craft/`，僅正式站線上瀏覽觸發一次，排除參數與離線使用。
