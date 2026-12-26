@@ -32,7 +32,7 @@
     </div>
   </div>
 
-  <div class="app-shell">
+  <div class="app-shell" data-mobile-view="edit">
     <header class="app-header">
       <div class="brand">
         <strong id="appTitle">Resume Craft</strong>
@@ -68,16 +68,8 @@
       <div class="toolbar-spacer"></div>
 
       <div class="toolbar-actions">
-        <button id="importBtn" type="button" class="btn-secondary" data-text="importJson">Import JSON</button>
-        <input id="importFile" type="file" accept=".json,application/json" hidden>
-        <button id="exportBtn" type="button" class="btn-secondary" data-text="exportJson">Export JSON</button>
         <button id="printBtn" type="button" class="btn-primary" data-text="exportPdf">Export PDF</button>
       </div>
-    </div>
-
-    <div class="mobile-tabs" role="tablist" aria-label="View mode">
-      <button id="tabEdit" type="button" role="tab" aria-selected="true" aria-controls="editorPane" data-text="tabEdit">Edit</button>
-      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPane" data-text="tabPreview">Preview A4</button>
     </div>
 
     <main id="workspace" class="workspace" data-mobile-view="edit">
@@ -87,10 +79,17 @@
             <span class="fit-dot" id="fitDot" aria-hidden="true"></span>
             <span id="fitLabel">A4 · 0%</span>
           </div>
-          <div class="editor-quick-actions">
-            <button id="sampleBtn" type="button" class="btn-subtle" data-text="loadSample">Load sample</button>
-            <button id="clearBtn" type="button" class="btn-subtle btn-danger-text" data-text="clearAll">Clear</button>
-          </div>
+          <details id="dataMenu" class="data-menu">
+            <summary class="btn-subtle data-menu-trigger" data-text="dataMenu">Data</summary>
+            <div class="data-menu-panel" role="menu">
+              <button id="exportBtn" type="button" class="menu-item" role="menuitem" data-text="exportJson">Export JSON</button>
+              <button id="importBtn" type="button" class="menu-item" role="menuitem" data-text="importJson">Import JSON</button>
+              <input id="importFile" type="file" accept=".json,application/json" hidden>
+              <hr class="menu-sep">
+              <button id="sampleBtn" type="button" class="menu-item" role="menuitem" data-text="loadSample">Load sample</button>
+              <button id="clearBtn" type="button" class="menu-item btn-danger-text" role="menuitem" data-text="clearAll">Clear</button>
+            </div>
+          </details>
         </div>
 
         <details id="orderDetails" class="order-card">
@@ -117,9 +116,14 @@
         </div>
       </section>
     </main>
+
+    <div class="mobile-tabs" role="tablist" aria-label="View mode">
+      <button id="tabEdit" type="button" role="tab" aria-selected="true" aria-controls="editorPane" data-text="tabEdit">Edit</button>
+      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPane" data-text="tabPreview">Preview A4</button>
+    </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastMsg"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -174,6 +178,26 @@
         <span id="moreAppsSlot"></span>
       </div>
     </footer>
+  </dialog>
+
+  <dialog id="printDialog" class="print-dialog" aria-labelledby="printDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="printDialogTitle" data-text="printDialogTitle">PDF Export Checklist</h2>
+      <button id="printClose" type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <ol class="print-checklist">
+      <li data-text="printStep1"></li>
+      <li data-text="printStep2"></li>
+      <li id="printStepModern" data-text="printStep3"></li>
+    </ol>
+    <label class="print-skip-row">
+      <input id="skipPrintTip" type="checkbox">
+      <span data-text="printDontShow">Don’t show this reminder again</span>
+    </label>
+    <div class="print-dialog-actions">
+      <button id="printCancelBtn" type="button" class="btn-secondary" data-text="printCancel">Cancel</button>
+      <button id="printConfirmBtn" type="button" class="btn-primary" data-text="printProceed">Open Print Dialog</button>
+    </div>
   </dialog>
 </body>
 </html>

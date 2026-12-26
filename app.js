@@ -4,6 +4,7 @@
   const APP_ID = 'resume-craft';
   const LANG_KEY = 'resume-craft.language';
   const STATE_KEY = 'resume-craft.state.v1';
+  const PRINT_TIP_KEY = 'resume-craft.skipPrintTip';
   const SCHEMA_VERSION = 1;
   const A4_PX_W = 793.7007874;   // 210mm @ 96dpi
   const A4_PX_H = 1122.519685;   // 297mm @ 96dpi
@@ -279,8 +280,18 @@
   let dirtyEditing = false;
   let undoSnapshot = null;
   let toastTimer = null;
+  let undoTimer = null;
   const collapsed = new Set();
   let dragContext = null;
+
+  const SAMPLE_SIGNATURES = new Set([
+    JSON.stringify(sampleData('en')),
+    JSON.stringify(sampleData('zh-TW'))
+  ]);
+
+  function isDefaultSampleData(data) {
+    try { return SAMPLE_SIGNATURES.has(JSON.stringify(data)); } catch { return false; }
+  }
 
   window.isEditingActive = () => dirtyEditing;
 
@@ -303,31 +314,49 @@
 
   function saveUndo() {
     undoSnapshot = cloneState();
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      undoSnapshot = null;
+      const undoBtn = el('toastUndo');
+      if (undoBtn) undoBtn.hidden = true;
+    }, 8000);
   }
 
-  // Toast helper
+  function hideToast() {
+    const toast = el('toast');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+  }
+
+  // Toast helper (Top Layer popover + preserves active undo snapshot across informational toasts)
   function showToast(msg, withUndo = false) {
     const toast = el('toast');
     const msgNode = el('toastMsg');
     const undoBtn = el('toastUndo');
     msgNode.textContent = msg;
     undoBtn.textContent = tr('undo');
-    undoBtn.hidden = !withUndo || !undoSnapshot;
+    const keepUndo = Boolean(undoSnapshot) && (withUndo || !undoBtn.hidden);
+    undoBtn.hidden = !keepUndo;
     toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      if (!withUndo) return;
-      undoSnapshot = null;
-    }, withUndo ? 6000 : 2400);
+      hideToast();
+    }, keepUndo ? 8000 : 2600);
   }
 
   el('toastUndo').onclick = () => {
     if (!undoSnapshot) return;
+    clearTimeout(undoTimer);
     state = undoSnapshot;
     undoSnapshot = null;
     persistState();
     renderAll();
+    el('toastUndo').hidden = true;
     showToast(tr('undoneMsg'), false);
   };
 
@@ -374,6 +403,7 @@
     el('language').setAttribute('aria-label', t.language);
     el('help').setAttribute('aria-label', t.help);
     el('close').setAttribute('aria-label', t.close);
+    el('printClose')?.setAttribute('aria-label', t.close);
     el('shareBtn').setAttribute('aria-label', t.share);
 
     document.querySelector('.toolbar')?.setAttribute('aria-label', t.toolbarLabel);
@@ -388,13 +418,20 @@
 
     for (const node of document.querySelectorAll('[data-text]')) {
       const key = node.dataset.text;
-      if (['helpPdfBody', 'helpEditBody', 'helpPrivacyBody'].includes(key)) {
+      if (['helpPdfBody', 'helpEditBody', 'helpPrivacyBody', 'printStep1', 'printStep2', 'printStep3'].includes(key)) {
         fillRichText(node, tr(key));
       } else {
         node.textContent = tr(key);
       }
     }
     renderMoreAppsLink();
+  }
+
+  function syncSampleLanguageIfPristine() {
+    if (!dirtyEditing && isDefaultSampleData(state.data)) {
+      state.data = sampleData(activeLang());
+      persistState();
+    }
   }
 
   language.onchange = () => {
@@ -408,21 +445,33 @@
       url.searchParams.delete('lang');
       history.replaceState(null, '', url);
     }
+    syncSampleLanguageIfPristine();
     translate();
     renderAll();
   };
   window.addEventListener('languagechange', () => {
     if (!choice) {
+      syncSampleLanguageIfPristine();
       translate();
       renderAll();
     }
   });
 
-  // Help dialog
+  // Help dialog & data menu dismiss
+  const dataMenu = el('dataMenu');
+  const printDialog = el('printDialog');
   el('help').onclick = () => dialog.showModal();
   el('close').onclick = () => dialog.close();
+  document.addEventListener('click', e => {
+    if (dataMenu?.open && !dataMenu.contains(e.target)) dataMenu.open = false;
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === '?' && !dialog.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    if (e.key === 'Escape' && dataMenu?.open) {
+      dataMenu.open = false;
+      dataMenu.querySelector('summary')?.focus();
+      return;
+    }
+    if (e.key === '?' && !dialog.open && !printDialog?.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       dialog.showModal();
     }
@@ -489,6 +538,8 @@
 
   // Mobile tabs
   function setMobileView(view) {
+    const shell = document.querySelector('.app-shell');
+    if (shell) shell.dataset.mobileView = view;
     el('workspace').dataset.mobileView = view;
     el('tabEdit').setAttribute('aria-selected', String(view === 'edit'));
     el('tabPreview').setAttribute('aria-selected', String(view === 'preview'));
@@ -499,8 +550,9 @@
 
   // Sample & Clear
   el('sampleBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     saveUndo();
-    dirtyEditing = true;
+    dirtyEditing = false;
     const prev = { template: state.template, accent: state.accent, density: state.density };
     state = defaultState(activeLang());
     state.template = prev.template;
@@ -512,6 +564,7 @@
     showToast(tr('sampleLoaded'), true);
   };
   el('clearBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     saveUndo();
     dirtyEditing = true;
     state.data = blankData();
@@ -523,6 +576,7 @@
 
   // JSON Export / Import
   el('exportBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     const payload = { ...state, exportedAt: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -537,7 +591,10 @@
     showToast(tr('exportedMsg'));
   };
 
-  el('importBtn').onclick = () => el('importFile').click();
+  el('importBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
+    el('importFile').click();
+  };
   el('importFile').onchange = async e => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -561,20 +618,45 @@
     }
   };
 
-  // PDF Export (window.print with clean temporary filename title)
-  el('printBtn').onclick = () => {
+  // PDF Export (pre-print checklist dialog so users actually see A4 / header-footer / background-graphics tips)
+  function executePrint() {
     const originalTitle = document.title;
     const person = (state.data.basics.name || 'Resume').trim();
     const docName = activeLang() === 'zh-TW' ? `${person} - 履歷` : `${person} - Resume`;
     document.title = docName;
-    showToast(tr('printTip'));
     const restore = () => {
       document.title = originalTitle;
       window.removeEventListener('afterprint', restore);
     };
     window.addEventListener('afterprint', restore);
-    setTimeout(() => window.print(), 60);
+    window.print();
     setTimeout(restore, 4000);
+  }
+
+  function shouldSkipPrintTip() {
+    try { return localStorage.getItem(PRINT_TIP_KEY) === '1'; } catch { return false; }
+  }
+
+  el('printBtn').onclick = () => {
+    if (shouldSkipPrintTip() || !printDialog) {
+      showToast(tr('printTip'));
+      setTimeout(executePrint, 60);
+      return;
+    }
+    el('printStepModern')?.classList.toggle('is-highlight', state.template === 'modern');
+    const skipBox = el('skipPrintTip');
+    if (skipBox) skipBox.checked = false;
+    printDialog.showModal();
+  };
+
+  el('printCancelBtn').onclick = () => printDialog?.close();
+  el('printConfirmBtn').onclick = () => {
+    const skipBox = el('skipPrintTip');
+    if (skipBox?.checked) {
+      try { localStorage.setItem(PRINT_TIP_KEY, '1'); } catch {}
+    }
+    printDialog?.close();
+    requestAnimationFrame(() => executePrint());
   };
 
   // Error banner recovery
@@ -637,13 +719,14 @@
   }
 
   // Render Section Order Manager
-  function renderOrderList() {
+  function renderOrderList(focusTarget = null) {
     const list = el('sectionOrderList');
     list.textContent = '';
     state.sectionOrder.forEach((key, idx) => {
       const row = make('li', 'order-row');
       row.setAttribute('draggable', 'true');
       row.dataset.index = String(idx);
+      row.dataset.sectionKey = key;
 
       const grip = make('span', 'drag-grip', '⋮⋮');
       grip.setAttribute('title', tr('dragHandle'));
@@ -663,24 +746,26 @@
 
       const up = make('button', 'mini-btn', '↑');
       up.type = 'button';
+      up.dataset.act = 'up';
       up.disabled = idx === 0;
       up.setAttribute('aria-label', tr('moveUp'));
       up.onclick = () => {
         moveInArray(state.sectionOrder, idx, idx - 1);
         persistState();
-        renderOrderList();
+        renderOrderList({ key, act: 'up' });
         renderEditor();
         renderPreview();
       };
 
       const down = make('button', 'mini-btn', '↓');
       down.type = 'button';
+      down.dataset.act = 'down';
       down.disabled = idx === state.sectionOrder.length - 1;
       down.setAttribute('aria-label', tr('moveDown'));
       down.onclick = () => {
         moveInArray(state.sectionOrder, idx, idx + 1);
         persistState();
-        renderOrderList();
+        renderOrderList({ key, act: 'down' });
         renderEditor();
         renderPreview();
       };
@@ -720,6 +805,13 @@
       row.append(grip, label, up, down);
       list.append(row);
     });
+
+    if (focusTarget) {
+      const targetRow = list.querySelector(`.order-row[data-section-key="${focusTarget.key}"]`);
+      const pref = targetRow?.querySelector(`button[data-act="${focusTarget.act}"]:not(:disabled)`);
+      const fallback = targetRow?.querySelector('button.mini-btn:not(:disabled)');
+      (pref || fallback)?.focus();
+    }
   }
 
   // Editor field helper
@@ -771,6 +863,7 @@
     arr.forEach((item, idx) => {
       const box = make('div', 'item-card' + (collapsed.has(item.id) ? ' is-collapsed' : ''));
       box.setAttribute('draggable', 'true');
+      box.dataset.itemId = item.id;
 
       const iHead = make('div', 'item-head');
       const grip = make('span', 'drag-grip', '⋮⋮');
@@ -790,23 +883,25 @@
 
       const up = make('button', 'mini-btn', '↑');
       up.type = 'button';
+      up.dataset.act = 'up';
       up.disabled = idx === 0;
       up.setAttribute('aria-label', tr('moveUp'));
       up.onclick = () => {
         moveInArray(arr, idx, idx - 1);
         persistState();
-        renderEditor();
+        renderEditor({ itemId: item.id, act: 'up' });
         renderPreview();
       };
 
       const down = make('button', 'mini-btn', '↓');
       down.type = 'button';
+      down.dataset.act = 'down';
       down.disabled = idx === arr.length - 1;
       down.setAttribute('aria-label', tr('moveDown'));
       down.onclick = () => {
         moveInArray(arr, idx, idx + 1);
         persistState();
-        renderEditor();
+        renderEditor({ itemId: item.id, act: 'down' });
         renderPreview();
       };
 
@@ -868,9 +963,10 @@
     addBtn.type = 'button';
     addBtn.onclick = () => {
       dirtyEditing = true;
-      arr.push(makeNewItem(kind));
+      const added = makeNewItem(kind);
+      arr.push(added);
       persistState();
-      renderEditor();
+      renderEditor({ itemId: added.id, focusInput: true });
       renderPreview();
     };
 
@@ -878,7 +974,7 @@
     return card;
   }
 
-  function renderEditor() {
+  function renderEditor(focusTarget = null) {
     const root = el('editorSections');
     root.textContent = '';
 
@@ -953,7 +1049,7 @@
           wrap.append(
             g,
             fieldControl({ id: `proj-${i}-tech`, label: tr('fldTech'), value: item.tech, onInput: v => { item.tech = v; } }),
-            fieldControl({ id: `proj-${i}-bullets`, label: tr('fldBullets'), value: item.bullets, multiline: true, bullets: true, onInput: v => { item.bullets = v; } })
+            fieldControl({ id: `proj-${i}-bullets`, label: tr('fldBullets'), value: item.bullets, placeholder: tr('phBullets'), multiline: true, bullets: true, onInput: v => { item.bullets = v; } })
           );
           return wrap;
         }));
@@ -977,6 +1073,19 @@
           );
           return g;
         }));
+      }
+    }
+
+    if (focusTarget?.itemId) {
+      const targetBox = [...root.querySelectorAll('.item-card')].find(n => n.dataset.itemId === focusTarget.itemId);
+      if (targetBox) {
+        if (focusTarget.focusInput) {
+          targetBox.querySelector('input, textarea')?.focus();
+        } else if (focusTarget.act) {
+          const pref = targetBox.querySelector(`button[data-act="${focusTarget.act}"]:not(:disabled)`);
+          const fallback = targetBox.querySelector('button.mini-btn:not(:disabled)');
+          (pref || fallback)?.focus();
+        }
       }
     }
   }
@@ -1135,7 +1244,7 @@
     const sectionNodes = state.sectionOrder.map(k => ({ key: k, node: buildSectionNode(k) })).filter(x => x.node);
 
     if (!hasBasics && !sectionNodes.length) {
-      sheet.append(make('div', 'cv-empty', activeLang() === 'zh-TW' ? '尚未填寫內容，請於左側輸入或點「載入範例」。' : 'Your resume is empty. Start typing or click “Load sample”.'));
+      sheet.append(make('div', 'cv-empty', tr('emptySheet')));
     } else if (state.template === 'modern') {
       const side = make('aside', 'cv-sidebar');
       const main = make('div', 'cv-main');

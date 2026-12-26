@@ -120,12 +120,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     gap: 1px;
     flex: 1 1 auto;
   }
-  .brand strong { font-size: 1rem }
+  .brand strong { font-size: 0.98rem }
   .app-meta { font-size: 0.7rem }
   .header-controls { gap: 4px }
-  .btn-ghost { padding: 6px 9px; font-size: 0.84rem; min-height: 38px }
-  #language { min-width: 7.4rem; max-width: 7.8rem; font-size: 0.84rem; min-height: 38px; padding: 4px 6px }
-  .btn-icon { min-width: 38px; min-height: 38px }
+  .btn-ghost { padding: 6px 10px; font-size: 0.84rem; min-height: 44px }
+  #language { min-width: 6.8rem; max-width: 7.4rem; font-size: 0.84rem; min-height: 44px; padding: 4px 6px }
+  .btn-icon { min-width: 44px; min-height: 44px }
 }
 
 .header-controls {
@@ -203,19 +203,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-.accent-group { padding: 4px 6px; gap: 6px; min-height: 40px }
+.accent-group { padding: 0 2px; gap: 0; min-height: 44px }
 .swatch-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.swatch-btn::after {
+  content: "";
   width: 24px;
   height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
   border-radius: 50%;
-  border: 2px solid transparent;
   background: var(--sw);
-  position: relative;
+  display: block;
+  transition: transform 0.12s ease;
 }
-.swatch-btn[aria-checked="true"] {
+.swatch-btn:hover::after { transform: scale(1.08) }
+.swatch-btn[aria-checked="true"]::after {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw);
 }
 .toolbar-spacer { flex: 1 1 auto; min-width: 0 }
@@ -250,20 +263,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .btn-primary:hover { background: var(--accent-hover) }
 .btn-primary:active, .btn-secondary:active, .btn-ghost:active, .btn-icon:active { filter: brightness(0.92) }
 
-/* Mobile tabs */
+/* Mobile tabs (fixed bottom thumb bar on narrow viewports) */
 .mobile-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
   display: flex;
-  gap: 6px;
-  padding: 8px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  padding: 8px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(24, 30, 26, 0.08);
 }
 .mobile-tabs button {
   flex: 1;
   min-height: var(--tap-min);
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--bg);
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--ink-soft);
@@ -321,14 +340,73 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .fit-meter.is-over { background: var(--danger-bg); border-color: #e4bdb9; color: var(--danger) }
 .fit-meter.is-over .fit-dot { background: var(--danger) }
 
-.editor-quick-actions { display: flex; gap: 6px }
+.data-menu {
+  position: relative;
+}
+.data-menu-trigger {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.data-menu-trigger::-webkit-details-marker { display: none }
+.data-menu-trigger::after {
+  content: "▾";
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+.data-menu[open] .data-menu-trigger {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.data-menu-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 25;
+  min-width: 176px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(24, 30, 26, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-item {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: start;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.menu-item:hover { background: var(--bg) }
+.menu-item.btn-danger-text:hover { background: var(--danger-bg) }
+.menu-sep {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 6px;
+}
 .btn-subtle {
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: var(--ink-soft);
 }
 .btn-subtle:hover { background: var(--surface-alt); color: var(--ink) }
@@ -504,7 +582,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   background: transparent;
   text-align: start;
   padding: 4px 4px;
-  min-height: 32px;
+  min-height: var(--tap-min);
   font-size: 0.88rem;
   font-weight: 600;
   overflow: hidden;
@@ -512,18 +590,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   white-space: nowrap;
 }
 .mini-btn {
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 .mini-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--line); color: var(--ink) }
 .mini-btn:disabled { opacity: 0.35; cursor: not-allowed }
+.mini-btn.danger { margin-inline-start: 6px }
 .mini-btn.danger:hover { color: var(--danger); background: var(--danger-bg); border-color: #e4bdb9 }
 .item-body { padding: 10px }
 
@@ -611,19 +691,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (max-width: 979px) {
   .workspace[data-mobile-view="edit"] .preview-pane { display: none }
   .workspace[data-mobile-view="preview"] .editor-pane { display: none }
+  .app-shell[data-mobile-view="edit"] .toolbar .toolbar-group { display: none }
   .toolbar-spacer { display: none }
   .toolbar-actions { width: 100% }
   .toolbar-actions .btn-primary { flex: 1 1 auto; min-height: var(--tap-min) }
-  .toolbar-actions .btn-secondary { min-height: var(--tap-min) }
-  .seg-btn { min-height: 40px }
+  .seg-btn { min-height: var(--tap-min) }
+  .editor-pane,
+  .preview-pane {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Desktop split-pane */
 @media (min-width: 980px) {
   .mobile-tabs { display: none }
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
   .workspace {
+    flex: 1 1 0;
+    min-height: 0;
     grid-template-columns: minmax(380px, 44%) minmax(0, 1fr);
-    height: calc(100dvh - 110px);
     overflow: hidden;
   }
   .editor-pane {
@@ -939,11 +1032,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border-radius: 3px;
 }
 
-/* Toast */
+/* Toast (Top Layer popover) */
 .toast {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: 50%;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   z-index: 40;
   background: #232a26;
@@ -956,18 +1050,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-size: 0.88rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   max-width: min(92vw, 34rem);
+  overflow: visible;
 }
+.toast:popover-open { display: inline-flex }
 .toast[hidden] { display: none }
 .toast-undo {
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   background: transparent;
   color: #ffffff;
   border-radius: 999px;
-  padding: 3px 10px;
-  min-height: 28px;
-  font-size: 0.82rem;
+  padding: 4px 12px;
+  min-height: 36px;
+  font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
 }
+.toast-undo:hover { background: rgba(255, 255, 255, 0.14) }
 
 /* Dialog */
 dialog {
@@ -990,13 +1088,59 @@ dialog::backdrop { background: rgba(34, 41, 36, 0.42) }
   margin-bottom: 10px;
 }
 .dialog-head h2 { margin: 0; font-size: 1.15rem }
-#close {
-  min-width: 40px;
-  min-height: 40px;
+#close,
+.dialog-close {
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
   font-size: 1.2rem;
+}
+
+/* Print Checklist Dialog */
+.print-dialog {
+  width: min(92vw, 28rem);
+}
+.print-checklist {
+  margin: 4px 0 14px;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.print-checklist li.is-highlight {
+  background: var(--accent-tint);
+  color: var(--ink);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--accent);
+}
+.print-skip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.print-skip-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.print-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.print-dialog-actions button {
+  min-height: var(--tap-min);
 }
 .help-block {
   padding: 8px 0;
@@ -1090,10 +1234,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
 }
 
 /* ==========================================================================
-   PRINT / PDF EXPORT (@page A4, zero browser margins, zero chrome)
+   PRINT / PDF EXPORT (@page A4: page 1 full bleed, page 2+ safe top/bottom margin)
    ========================================================================== */
 @page {
   size: A4;
+  margin: 12mm 0 10mm 0;
+}
+@page :first {
   margin: 0;
 }
 

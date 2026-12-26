@@ -134,12 +134,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     gap: 1px;
     flex: 1 1 auto;
   }
-  .brand strong { font-size: 1rem }
+  .brand strong { font-size: 0.98rem }
   .app-meta { font-size: 0.7rem }
   .header-controls { gap: 4px }
-  .btn-ghost { padding: 6px 9px; font-size: 0.84rem; min-height: 38px }
-  #language { min-width: 7.4rem; max-width: 7.8rem; font-size: 0.84rem; min-height: 38px; padding: 4px 6px }
-  .btn-icon { min-width: 38px; min-height: 38px }
+  .btn-ghost { padding: 6px 10px; font-size: 0.84rem; min-height: 44px }
+  #language { min-width: 6.8rem; max-width: 7.4rem; font-size: 0.84rem; min-height: 44px; padding: 4px 6px }
+  .btn-icon { min-width: 44px; min-height: 44px }
 }
 
 .header-controls {
@@ -217,19 +217,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-.accent-group { padding: 4px 6px; gap: 6px; min-height: 40px }
+.accent-group { padding: 0 2px; gap: 0; min-height: 44px }
 .swatch-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.swatch-btn::after {
+  content: "";
   width: 24px;
   height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
   border-radius: 50%;
-  border: 2px solid transparent;
   background: var(--sw);
-  position: relative;
+  display: block;
+  transition: transform 0.12s ease;
 }
-.swatch-btn[aria-checked="true"] {
+.swatch-btn:hover::after { transform: scale(1.08) }
+.swatch-btn[aria-checked="true"]::after {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw);
 }
 .toolbar-spacer { flex: 1 1 auto; min-width: 0 }
@@ -264,20 +277,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .btn-primary:hover { background: var(--accent-hover) }
 .btn-primary:active, .btn-secondary:active, .btn-ghost:active, .btn-icon:active { filter: brightness(0.92) }
 
-/* Mobile tabs */
+/* Mobile tabs (fixed bottom thumb bar on narrow viewports) */
 .mobile-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
   display: flex;
-  gap: 6px;
-  padding: 8px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  padding: 8px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(24, 30, 26, 0.08);
 }
 .mobile-tabs button {
   flex: 1;
   min-height: var(--tap-min);
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--bg);
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--ink-soft);
@@ -335,14 +354,73 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .fit-meter.is-over { background: var(--danger-bg); border-color: #e4bdb9; color: var(--danger) }
 .fit-meter.is-over .fit-dot { background: var(--danger) }
 
-.editor-quick-actions { display: flex; gap: 6px }
+.data-menu {
+  position: relative;
+}
+.data-menu-trigger {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.data-menu-trigger::-webkit-details-marker { display: none }
+.data-menu-trigger::after {
+  content: "▾";
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+.data-menu[open] .data-menu-trigger {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.data-menu-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 25;
+  min-width: 176px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(24, 30, 26, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-item {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: start;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.menu-item:hover { background: var(--bg) }
+.menu-item.btn-danger-text:hover { background: var(--danger-bg) }
+.menu-sep {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 6px;
+}
 .btn-subtle {
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: var(--ink-soft);
 }
 .btn-subtle:hover { background: var(--surface-alt); color: var(--ink) }
@@ -518,7 +596,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   background: transparent;
   text-align: start;
   padding: 4px 4px;
-  min-height: 32px;
+  min-height: var(--tap-min);
   font-size: 0.88rem;
   font-weight: 600;
   overflow: hidden;
@@ -526,18 +604,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   white-space: nowrap;
 }
 .mini-btn {
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 .mini-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--line); color: var(--ink) }
 .mini-btn:disabled { opacity: 0.35; cursor: not-allowed }
+.mini-btn.danger { margin-inline-start: 6px }
 .mini-btn.danger:hover { color: var(--danger); background: var(--danger-bg); border-color: #e4bdb9 }
 .item-body { padding: 10px }
 
@@ -625,19 +705,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (max-width: 979px) {
   .workspace[data-mobile-view="edit"] .preview-pane { display: none }
   .workspace[data-mobile-view="preview"] .editor-pane { display: none }
+  .app-shell[data-mobile-view="edit"] .toolbar .toolbar-group { display: none }
   .toolbar-spacer { display: none }
   .toolbar-actions { width: 100% }
   .toolbar-actions .btn-primary { flex: 1 1 auto; min-height: var(--tap-min) }
-  .toolbar-actions .btn-secondary { min-height: var(--tap-min) }
-  .seg-btn { min-height: 40px }
+  .seg-btn { min-height: var(--tap-min) }
+  .editor-pane,
+  .preview-pane {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Desktop split-pane */
 @media (min-width: 980px) {
   .mobile-tabs { display: none }
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
   .workspace {
+    flex: 1 1 0;
+    min-height: 0;
     grid-template-columns: minmax(380px, 44%) minmax(0, 1fr);
-    height: calc(100dvh - 110px);
     overflow: hidden;
   }
   .editor-pane {
@@ -953,11 +1046,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border-radius: 3px;
 }
 
-/* Toast */
+/* Toast (Top Layer popover) */
 .toast {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: 50%;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   z-index: 40;
   background: #232a26;
@@ -970,18 +1064,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-size: 0.88rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   max-width: min(92vw, 34rem);
+  overflow: visible;
 }
+.toast:popover-open { display: inline-flex }
 .toast[hidden] { display: none }
 .toast-undo {
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   background: transparent;
   color: #ffffff;
   border-radius: 999px;
-  padding: 3px 10px;
-  min-height: 28px;
-  font-size: 0.82rem;
+  padding: 4px 12px;
+  min-height: 36px;
+  font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
 }
+.toast-undo:hover { background: rgba(255, 255, 255, 0.14) }
 
 /* Dialog */
 dialog {
@@ -1004,13 +1102,59 @@ dialog::backdrop { background: rgba(34, 41, 36, 0.42) }
   margin-bottom: 10px;
 }
 .dialog-head h2 { margin: 0; font-size: 1.15rem }
-#close {
-  min-width: 40px;
-  min-height: 40px;
+#close,
+.dialog-close {
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
   font-size: 1.2rem;
+}
+
+/* Print Checklist Dialog */
+.print-dialog {
+  width: min(92vw, 28rem);
+}
+.print-checklist {
+  margin: 4px 0 14px;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.print-checklist li.is-highlight {
+  background: var(--accent-tint);
+  color: var(--ink);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--accent);
+}
+.print-skip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.print-skip-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.print-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.print-dialog-actions button {
+  min-height: var(--tap-min);
 }
 .help-block {
   padding: 8px 0;
@@ -1104,10 +1248,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
 }
 
 /* ==========================================================================
-   PRINT / PDF EXPORT (@page A4, zero browser margins, zero chrome)
+   PRINT / PDF EXPORT (@page A4: page 1 full bleed, page 2+ safe top/bottom margin)
    ========================================================================== */
 @page {
   size: A4;
+  margin: 12mm 0 10mm 0;
+}
+@page :first {
   margin: 0;
 }
 
@@ -1178,7 +1325,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
     </div>
   </div>
 
-  <div class="app-shell">
+  <div class="app-shell" data-mobile-view="edit">
     <header class="app-header">
       <div class="brand">
         <strong id="appTitle">Resume Craft</strong>
@@ -1214,16 +1361,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
       <div class="toolbar-spacer"></div>
 
       <div class="toolbar-actions">
-        <button id="importBtn" type="button" class="btn-secondary" data-text="importJson">Import JSON</button>
-        <input id="importFile" type="file" accept=".json,application/json" hidden>
-        <button id="exportBtn" type="button" class="btn-secondary" data-text="exportJson">Export JSON</button>
         <button id="printBtn" type="button" class="btn-primary" data-text="exportPdf">Export PDF</button>
       </div>
-    </div>
-
-    <div class="mobile-tabs" role="tablist" aria-label="View mode">
-      <button id="tabEdit" type="button" role="tab" aria-selected="true" aria-controls="editorPane" data-text="tabEdit">Edit</button>
-      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPane" data-text="tabPreview">Preview A4</button>
     </div>
 
     <main id="workspace" class="workspace" data-mobile-view="edit">
@@ -1233,10 +1372,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
             <span class="fit-dot" id="fitDot" aria-hidden="true"></span>
             <span id="fitLabel">A4 · 0%</span>
           </div>
-          <div class="editor-quick-actions">
-            <button id="sampleBtn" type="button" class="btn-subtle" data-text="loadSample">Load sample</button>
-            <button id="clearBtn" type="button" class="btn-subtle btn-danger-text" data-text="clearAll">Clear</button>
-          </div>
+          <details id="dataMenu" class="data-menu">
+            <summary class="btn-subtle data-menu-trigger" data-text="dataMenu">Data</summary>
+            <div class="data-menu-panel" role="menu">
+              <button id="exportBtn" type="button" class="menu-item" role="menuitem" data-text="exportJson">Export JSON</button>
+              <button id="importBtn" type="button" class="menu-item" role="menuitem" data-text="importJson">Import JSON</button>
+              <input id="importFile" type="file" accept=".json,application/json" hidden>
+              <hr class="menu-sep">
+              <button id="sampleBtn" type="button" class="menu-item" role="menuitem" data-text="loadSample">Load sample</button>
+              <button id="clearBtn" type="button" class="menu-item btn-danger-text" role="menuitem" data-text="clearAll">Clear</button>
+            </div>
+          </details>
         </div>
 
         <details id="orderDetails" class="order-card">
@@ -1263,9 +1409,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem }
         </div>
       </section>
     </main>
+
+    <div class="mobile-tabs" role="tablist" aria-label="View mode">
+      <button id="tabEdit" type="button" role="tab" aria-selected="true" aria-controls="editorPane" data-text="tabEdit">Edit</button>
+      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPane" data-text="tabPreview">Preview A4</button>
+    </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastMsg"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -1321,8 +1472,28 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
+
+  <dialog id="printDialog" class="print-dialog" aria-labelledby="printDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="printDialogTitle" data-text="printDialogTitle">PDF Export Checklist</h2>
+      <button id="printClose" type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <ol class="print-checklist">
+      <li data-text="printStep1"></li>
+      <li data-text="printStep2"></li>
+      <li id="printStepModern" data-text="printStep3"></li>
+    </ol>
+    <label class="print-skip-row">
+      <input id="skipPrintTip" type="checkbox">
+      <span data-text="printDontShow">Don’t show this reminder again</span>
+    </label>
+    <div class="print-dialog-actions">
+      <button id="printCancelBtn" type="button" class="btn-secondary" data-text="printCancel">Cancel</button>
+      <button id="printConfirmBtn" type="button" class="btn-primary" data-text="printProceed">Open Print Dialog</button>
+    </div>
+  </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1443,7 +1614,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -1452,7 +1623,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1569,7 +1749,7 @@ const messages = {
     "helpPdfTitle": "輸出零亂碼 A4 PDF",
     "helpPdfBody": "點擊 **輸出 PDF**，目的地選 **另存為 PDF**、紙張選 **A4**，並取消勾選 **頁首及頁尾**，即可產出無網址、無浮水印的純淨履歷。使用「現代雙欄」模板時，請開啟 **背景圖形** 以保留側欄底色。",
     "helpEditTitle": "編輯、排序與備份",
-    "helpEditBody": "拖曳 **⋮⋮** 把手或按 **↑ / ↓** 即可自由調整區塊與卡片順序。資料會自動保存在目前瀏覽器；建議定期點 **匯出 JSON** 備份，之後隨時可用 **匯入 JSON** 還原。",
+    "helpEditBody": "拖曳 **⋮⋮** 把手或按 **↑ / ↓** 即可自由調整區塊與卡片順序。資料會自動保存在目前瀏覽器；打開 **資料管理** 即可匯出／匯入 JSON 備份、載入範例或清空內容。",
     "helpPrivacyTitle": "隱私與無浮水印承諾",
     "helpPrivacyBody": "所有編輯與排版皆在你的瀏覽器 **100% 本機執行**，不會上傳任何履歷個資、不需註冊登入，也不會加蓋浮水印或鎖下載。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
@@ -1578,7 +1758,16 @@ const messages = {
     "templateLabel": "模板",
     "accentLabel": "強調色",
     "densityLabel": "間距密度",
-    "viewModeLabel": "檢視模式"
+    "viewModeLabel": "檢視模式",
+    "dataMenu": "資料管理",
+    "printDialogTitle": "輸出 PDF 前檢查",
+    "printStep1": "目的地請選 **另存為 PDF**，紙張大小選 **A4**。",
+    "printStep2": "取消勾選 **頁首及頁尾**，避免印出瀏覽器網址與日期。",
+    "printStep3": "使用 **現代雙欄** 模板時，請勾選 **背景圖形** 以保留側欄底色。",
+    "printDontShow": "下次不再顯示此提醒",
+    "printCancel": "取消",
+    "printProceed": "繼續開啟列印",
+    "emptySheet": "尚未填寫內容，請直接輸入，或在「資料管理」點選「載入範例」。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1695,7 +1884,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -1704,7 +1893,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "ja": {
     "name": "日本語",
@@ -1821,7 +2019,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -1830,7 +2028,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "ko": {
     "name": "한국어",
@@ -1947,7 +2154,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -1956,7 +2163,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "es": {
     "name": "Español",
@@ -2073,7 +2289,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2082,7 +2298,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "pt": {
     "name": "Português",
@@ -2199,7 +2424,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2208,7 +2433,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "fr": {
     "name": "Français",
@@ -2325,7 +2559,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2334,7 +2568,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "de": {
     "name": "Deutsch",
@@ -2451,7 +2694,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2460,7 +2703,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "it": {
     "name": "Italiano",
@@ -2577,7 +2829,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2586,7 +2838,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "ru": {
     "name": "Русский",
@@ -2703,7 +2964,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2712,7 +2973,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "tr": {
     "name": "Türkçe",
@@ -2829,7 +3099,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2838,7 +3108,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "ar": {
     "name": "العربية",
@@ -2955,7 +3234,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -2964,7 +3243,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "hi": {
     "name": "हिन्दी",
@@ -3081,7 +3369,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -3090,7 +3378,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "bn": {
     "name": "বাংলা",
@@ -3207,7 +3504,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -3216,7 +3513,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3333,7 +3639,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -3342,7 +3648,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3459,7 +3774,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -3468,7 +3783,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   },
   "th": {
     "name": "ไทย",
@@ -3585,7 +3909,7 @@ const messages = {
     "helpPdfTitle": "Export clean A4 PDF",
     "helpPdfBody": "Click **Export PDF** and select **Save as PDF** with paper size **A4**. Uncheck **Headers and footers** for a clean page without browser URLs. For the Modern two-column template, enable **Background graphics** so the tinted sidebar prints cleanly.",
     "helpEditTitle": "Edit, reorder & backup",
-    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Use **Export JSON** regularly to keep a portable backup, and **Import JSON** anytime to restore it.",
+    "helpEditBody": "Drag the **⋮⋮** handle or press **↑ / ↓** to reorder sections and items. Changes autosave locally in your browser. Open **Data** to export a portable JSON backup, import one back, load the sample, or clear all fields.",
     "helpPrivacyTitle": "Privacy & zero watermark",
     "helpPrivacyBody": "Everything runs **100% locally** inside your browser. Your resume is never uploaded to any server, never locked behind a paywall, and never stamped with a watermark.",
     "moreApps": "View other apps by TaiOne ↗",
@@ -3594,7 +3918,16 @@ const messages = {
     "templateLabel": "Template",
     "accentLabel": "Accent color",
     "densityLabel": "Spacing",
-    "viewModeLabel": "View mode"
+    "viewModeLabel": "View mode",
+    "dataMenu": "Data",
+    "printDialogTitle": "PDF Export Checklist",
+    "printStep1": "Set Destination to **Save as PDF** and Paper size to **A4**.",
+    "printStep2": "Uncheck **Headers and footers** to keep browser URLs and dates off the page.",
+    "printStep3": "For the **Modern** template, enable **Background graphics** so the tinted sidebar prints cleanly.",
+    "printDontShow": "Don’t show this reminder again",
+    "printCancel": "Cancel",
+    "printProceed": "Open Print Dialog",
+    "emptySheet": "Your resume is empty. Start typing or choose “Load sample” under Data."
   }
 };
 
@@ -3623,6 +3956,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const APP_ID = 'resume-craft';
   const LANG_KEY = 'resume-craft.language';
   const STATE_KEY = 'resume-craft.state.v1';
+  const PRINT_TIP_KEY = 'resume-craft.skipPrintTip';
   const SCHEMA_VERSION = 1;
   const A4_PX_W = 793.7007874;   // 210mm @ 96dpi
   const A4_PX_H = 1122.519685;   // 297mm @ 96dpi
@@ -3898,8 +4232,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let dirtyEditing = false;
   let undoSnapshot = null;
   let toastTimer = null;
+  let undoTimer = null;
   const collapsed = new Set();
   let dragContext = null;
+
+  const SAMPLE_SIGNATURES = new Set([
+    JSON.stringify(sampleData('en')),
+    JSON.stringify(sampleData('zh-TW'))
+  ]);
+
+  function isDefaultSampleData(data) {
+    try { return SAMPLE_SIGNATURES.has(JSON.stringify(data)); } catch { return false; }
+  }
 
   window.isEditingActive = () => dirtyEditing;
 
@@ -3922,31 +4266,49 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function saveUndo() {
     undoSnapshot = cloneState();
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      undoSnapshot = null;
+      const undoBtn = el('toastUndo');
+      if (undoBtn) undoBtn.hidden = true;
+    }, 8000);
   }
 
-  // Toast helper
+  function hideToast() {
+    const toast = el('toast');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+  }
+
+  // Toast helper (Top Layer popover + preserves active undo snapshot across informational toasts)
   function showToast(msg, withUndo = false) {
     const toast = el('toast');
     const msgNode = el('toastMsg');
     const undoBtn = el('toastUndo');
     msgNode.textContent = msg;
     undoBtn.textContent = tr('undo');
-    undoBtn.hidden = !withUndo || !undoSnapshot;
+    const keepUndo = Boolean(undoSnapshot) && (withUndo || !undoBtn.hidden);
+    undoBtn.hidden = !keepUndo;
     toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      if (!withUndo) return;
-      undoSnapshot = null;
-    }, withUndo ? 6000 : 2400);
+      hideToast();
+    }, keepUndo ? 8000 : 2600);
   }
 
   el('toastUndo').onclick = () => {
     if (!undoSnapshot) return;
+    clearTimeout(undoTimer);
     state = undoSnapshot;
     undoSnapshot = null;
     persistState();
     renderAll();
+    el('toastUndo').hidden = true;
     showToast(tr('undoneMsg'), false);
   };
 
@@ -3993,6 +4355,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('language').setAttribute('aria-label', t.language);
     el('help').setAttribute('aria-label', t.help);
     el('close').setAttribute('aria-label', t.close);
+    el('printClose')?.setAttribute('aria-label', t.close);
     el('shareBtn').setAttribute('aria-label', t.share);
 
     document.querySelector('.toolbar')?.setAttribute('aria-label', t.toolbarLabel);
@@ -4007,13 +4370,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     for (const node of document.querySelectorAll('[data-text]')) {
       const key = node.dataset.text;
-      if (['helpPdfBody', 'helpEditBody', 'helpPrivacyBody'].includes(key)) {
+      if (['helpPdfBody', 'helpEditBody', 'helpPrivacyBody', 'printStep1', 'printStep2', 'printStep3'].includes(key)) {
         fillRichText(node, tr(key));
       } else {
         node.textContent = tr(key);
       }
     }
     renderMoreAppsLink();
+  }
+
+  function syncSampleLanguageIfPristine() {
+    if (!dirtyEditing && isDefaultSampleData(state.data)) {
+      state.data = sampleData(activeLang());
+      persistState();
+    }
   }
 
   language.onchange = () => {
@@ -4027,21 +4397,33 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       url.searchParams.delete('lang');
       history.replaceState(null, '', url);
     }
+    syncSampleLanguageIfPristine();
     translate();
     renderAll();
   };
   window.addEventListener('languagechange', () => {
     if (!choice) {
+      syncSampleLanguageIfPristine();
       translate();
       renderAll();
     }
   });
 
-  // Help dialog
+  // Help dialog & data menu dismiss
+  const dataMenu = el('dataMenu');
+  const printDialog = el('printDialog');
   el('help').onclick = () => dialog.showModal();
   el('close').onclick = () => dialog.close();
+  document.addEventListener('click', e => {
+    if (dataMenu?.open && !dataMenu.contains(e.target)) dataMenu.open = false;
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === '?' && !dialog.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    if (e.key === 'Escape' && dataMenu?.open) {
+      dataMenu.open = false;
+      dataMenu.querySelector('summary')?.focus();
+      return;
+    }
+    if (e.key === '?' && !dialog.open && !printDialog?.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       dialog.showModal();
     }
@@ -4108,6 +4490,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // Mobile tabs
   function setMobileView(view) {
+    const shell = document.querySelector('.app-shell');
+    if (shell) shell.dataset.mobileView = view;
     el('workspace').dataset.mobileView = view;
     el('tabEdit').setAttribute('aria-selected', String(view === 'edit'));
     el('tabPreview').setAttribute('aria-selected', String(view === 'preview'));
@@ -4118,8 +4502,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // Sample & Clear
   el('sampleBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     saveUndo();
-    dirtyEditing = true;
+    dirtyEditing = false;
     const prev = { template: state.template, accent: state.accent, density: state.density };
     state = defaultState(activeLang());
     state.template = prev.template;
@@ -4131,6 +4516,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     showToast(tr('sampleLoaded'), true);
   };
   el('clearBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     saveUndo();
     dirtyEditing = true;
     state.data = blankData();
@@ -4142,6 +4528,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // JSON Export / Import
   el('exportBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
     const payload = { ...state, exportedAt: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -4156,7 +4543,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     showToast(tr('exportedMsg'));
   };
 
-  el('importBtn').onclick = () => el('importFile').click();
+  el('importBtn').onclick = () => {
+    if (dataMenu) dataMenu.open = false;
+    el('importFile').click();
+  };
   el('importFile').onchange = async e => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -4180,20 +4570,45 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   };
 
-  // PDF Export (window.print with clean temporary filename title)
-  el('printBtn').onclick = () => {
+  // PDF Export (pre-print checklist dialog so users actually see A4 / header-footer / background-graphics tips)
+  function executePrint() {
     const originalTitle = document.title;
     const person = (state.data.basics.name || 'Resume').trim();
     const docName = activeLang() === 'zh-TW' ? `${person} - 履歷` : `${person} - Resume`;
     document.title = docName;
-    showToast(tr('printTip'));
     const restore = () => {
       document.title = originalTitle;
       window.removeEventListener('afterprint', restore);
     };
     window.addEventListener('afterprint', restore);
-    setTimeout(() => window.print(), 60);
+    window.print();
     setTimeout(restore, 4000);
+  }
+
+  function shouldSkipPrintTip() {
+    try { return localStorage.getItem(PRINT_TIP_KEY) === '1'; } catch { return false; }
+  }
+
+  el('printBtn').onclick = () => {
+    if (shouldSkipPrintTip() || !printDialog) {
+      showToast(tr('printTip'));
+      setTimeout(executePrint, 60);
+      return;
+    }
+    el('printStepModern')?.classList.toggle('is-highlight', state.template === 'modern');
+    const skipBox = el('skipPrintTip');
+    if (skipBox) skipBox.checked = false;
+    printDialog.showModal();
+  };
+
+  el('printCancelBtn').onclick = () => printDialog?.close();
+  el('printConfirmBtn').onclick = () => {
+    const skipBox = el('skipPrintTip');
+    if (skipBox?.checked) {
+      try { localStorage.setItem(PRINT_TIP_KEY, '1'); } catch {}
+    }
+    printDialog?.close();
+    requestAnimationFrame(() => executePrint());
   };
 
   // Error banner recovery
@@ -4256,13 +4671,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // Render Section Order Manager
-  function renderOrderList() {
+  function renderOrderList(focusTarget = null) {
     const list = el('sectionOrderList');
     list.textContent = '';
     state.sectionOrder.forEach((key, idx) => {
       const row = make('li', 'order-row');
       row.setAttribute('draggable', 'true');
       row.dataset.index = String(idx);
+      row.dataset.sectionKey = key;
 
       const grip = make('span', 'drag-grip', '⋮⋮');
       grip.setAttribute('title', tr('dragHandle'));
@@ -4282,24 +4698,26 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
       const up = make('button', 'mini-btn', '↑');
       up.type = 'button';
+      up.dataset.act = 'up';
       up.disabled = idx === 0;
       up.setAttribute('aria-label', tr('moveUp'));
       up.onclick = () => {
         moveInArray(state.sectionOrder, idx, idx - 1);
         persistState();
-        renderOrderList();
+        renderOrderList({ key, act: 'up' });
         renderEditor();
         renderPreview();
       };
 
       const down = make('button', 'mini-btn', '↓');
       down.type = 'button';
+      down.dataset.act = 'down';
       down.disabled = idx === state.sectionOrder.length - 1;
       down.setAttribute('aria-label', tr('moveDown'));
       down.onclick = () => {
         moveInArray(state.sectionOrder, idx, idx + 1);
         persistState();
-        renderOrderList();
+        renderOrderList({ key, act: 'down' });
         renderEditor();
         renderPreview();
       };
@@ -4339,6 +4757,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       row.append(grip, label, up, down);
       list.append(row);
     });
+
+    if (focusTarget) {
+      const targetRow = list.querySelector(`.order-row[data-section-key="${focusTarget.key}"]`);
+      const pref = targetRow?.querySelector(`button[data-act="${focusTarget.act}"]:not(:disabled)`);
+      const fallback = targetRow?.querySelector('button.mini-btn:not(:disabled)');
+      (pref || fallback)?.focus();
+    }
   }
 
   // Editor field helper
@@ -4390,6 +4815,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     arr.forEach((item, idx) => {
       const box = make('div', 'item-card' + (collapsed.has(item.id) ? ' is-collapsed' : ''));
       box.setAttribute('draggable', 'true');
+      box.dataset.itemId = item.id;
 
       const iHead = make('div', 'item-head');
       const grip = make('span', 'drag-grip', '⋮⋮');
@@ -4409,23 +4835,25 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
       const up = make('button', 'mini-btn', '↑');
       up.type = 'button';
+      up.dataset.act = 'up';
       up.disabled = idx === 0;
       up.setAttribute('aria-label', tr('moveUp'));
       up.onclick = () => {
         moveInArray(arr, idx, idx - 1);
         persistState();
-        renderEditor();
+        renderEditor({ itemId: item.id, act: 'up' });
         renderPreview();
       };
 
       const down = make('button', 'mini-btn', '↓');
       down.type = 'button';
+      down.dataset.act = 'down';
       down.disabled = idx === arr.length - 1;
       down.setAttribute('aria-label', tr('moveDown'));
       down.onclick = () => {
         moveInArray(arr, idx, idx + 1);
         persistState();
-        renderEditor();
+        renderEditor({ itemId: item.id, act: 'down' });
         renderPreview();
       };
 
@@ -4487,9 +4915,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     addBtn.type = 'button';
     addBtn.onclick = () => {
       dirtyEditing = true;
-      arr.push(makeNewItem(kind));
+      const added = makeNewItem(kind);
+      arr.push(added);
       persistState();
-      renderEditor();
+      renderEditor({ itemId: added.id, focusInput: true });
       renderPreview();
     };
 
@@ -4497,7 +4926,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return card;
   }
 
-  function renderEditor() {
+  function renderEditor(focusTarget = null) {
     const root = el('editorSections');
     root.textContent = '';
 
@@ -4572,7 +5001,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
           wrap.append(
             g,
             fieldControl({ id: `proj-${i}-tech`, label: tr('fldTech'), value: item.tech, onInput: v => { item.tech = v; } }),
-            fieldControl({ id: `proj-${i}-bullets`, label: tr('fldBullets'), value: item.bullets, multiline: true, bullets: true, onInput: v => { item.bullets = v; } })
+            fieldControl({ id: `proj-${i}-bullets`, label: tr('fldBullets'), value: item.bullets, placeholder: tr('phBullets'), multiline: true, bullets: true, onInput: v => { item.bullets = v; } })
           );
           return wrap;
         }));
@@ -4596,6 +5025,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
           );
           return g;
         }));
+      }
+    }
+
+    if (focusTarget?.itemId) {
+      const targetBox = [...root.querySelectorAll('.item-card')].find(n => n.dataset.itemId === focusTarget.itemId);
+      if (targetBox) {
+        if (focusTarget.focusInput) {
+          targetBox.querySelector('input, textarea')?.focus();
+        } else if (focusTarget.act) {
+          const pref = targetBox.querySelector(`button[data-act="${focusTarget.act}"]:not(:disabled)`);
+          const fallback = targetBox.querySelector('button.mini-btn:not(:disabled)');
+          (pref || fallback)?.focus();
+        }
       }
     }
   }
@@ -4754,7 +5196,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const sectionNodes = state.sectionOrder.map(k => ({ key: k, node: buildSectionNode(k) })).filter(x => x.node);
 
     if (!hasBasics && !sectionNodes.length) {
-      sheet.append(make('div', 'cv-empty', activeLang() === 'zh-TW' ? '尚未填寫內容，請於左側輸入或點「載入範例」。' : 'Your resume is empty. Start typing or click “Load sample”.'));
+      sheet.append(make('div', 'cv-empty', tr('emptySheet')));
     } else if (state.template === 'modern') {
       const side = make('aside', 'cv-sidebar');
       const main = make('div', 'cv-main');

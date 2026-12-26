@@ -1,7 +1,7 @@
 # resume-craft 專案交接
 
 ## 目標與使用情境
-**Resume Craft（履歷工坊）** — 純淨離線 ATS 履歷產生器（`v001 · Beta`）。針對求職者與自由工作者，以 80/20 極簡核心打破商業履歷站「填完才鎖下載、加蓋浮水印」的暗黑模式。偏電腦與實體鍵盤（雙欄即時編輯與 A4 預覽），同時完整支援手機（`390×844` 分頁切換編輯與 A4 預覽）。
+**Resume Craft（履歷工坊）** — 純淨離線 ATS 履歷產生器（`v002 · Beta`）。針對求職者與自由工作者，以 80/20 極簡核心打破商業履歷站「填完才鎖下載、加蓋浮水印」的暗黑模式。偏電腦與實體鍵盤（雙欄即時編輯與 A4 預覽），同時完整支援手機（`390×844` 底部拇指分頁切換編輯與 A4 預覽）。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 使用者當次明確全權授權：完成從零建置、實作、自動化驗收、本機 Git 提交、建立/推送公開 GitHub 儲存庫 `peterkuo/resume-craft`、啟用 GitHub Pages、同步 Local 清單與公開清單 `webApps`，並標記為 `v001 · Beta` 試作首發。
@@ -12,9 +12,9 @@
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html`、`style.css`、`app.js`：主介面、三套 ATS A4 模板（極簡經典 / 現代雙欄 / 科技精練）、4 強調色、3 間距密度、即時 A4 單頁適配表、`@media print` + `@page { size: A4; margin: 0; }`、拖曳與 `↑/↓` 排序、復原 Toast、JSON 匯出／匯入、錯誤逃生列。
 - `locales.js`：18 語系外殼與說明；`zh-TW` / `en` 全量翻譯。
-- `version.js`：`const RELEASE = 'v001';`（純數字版本來源）。
+- `version.js`：`const RELEASE = 'v002';`（純數字版本來源）。
 - `sw.js` / `site.js` / `download.js` / `versions.js` / `history/index.json`：沿用 `webapp-kit` 標準快取隔離、手動更新、GoatCounter（`/resume-craft/`）、離線下載與歷史版本架構。
-- 本機資料鍵：`resume-craft.state.v1`（`schemaVersion: 1`）、`resume-craft.language`（全程包 `try/catch` 安全讀寫）。
+- 本機資料鍵：`resume-craft.state.v1`（`schemaVersion: 1`）、`resume-craft.language`、`resume-craft.skipPrintTip`（全程包 `try/catch` 安全讀寫）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `tools/prepare-preview.mjs` 產生 `offline.html`（無 `href=`/`src=`/`fetch(`/`location.reload`，內嵌完整 MIT LICENSE），`node --test tools/verify.mjs` **18/18 通過**。
@@ -56,7 +56,12 @@ node tools/publish.mjs          # 乾淨 main 發布
 - Google Search Console / 站點地圖：待首次公開收錄後由 `webApps` 同步觸發 `pagesHome` sitemap（若適用）。
 
 ## 已測項目與結果、實機待測項目
-- **自動化靜態與離線驗證（2026-12-25）**：`node --test tools/verify.mjs` → **18/18 PASS**。
+- **2026-12-26 `v002 · Beta`（依 `docs/REVIEW.md` 批次修繕 Top 3 與關鍵 Bug）**：
+  - **列印防呆與多頁留白**：按「輸出 PDF」改彈出 `<dialog id="printDialog">` 列印前檢查清單（紙張 A4、取消頁首頁尾、Modern 模板高亮背景圖形提醒，支援「下次不再顯示」），取代原 60ms 盲彈 `window.print()`；`@page { margin: 12mm 0 10mm 0 }` 搭配 `@page :first { margin: 0 }` 確保單頁滿版、第二頁起頂底有安全留白。
+  - **80/20 工具列收攏與版面自適應**：將低頻 JSON 匯入／匯出、載入範例、清空收進編輯區「資料管理」下拉選單（`#dataMenu`），頂部工具列只留模板／色票／間距與單一主鍵「輸出 PDF」；桌機 `.workspace` 改 `flex: 1 1 0; min-height: 0` 根治折行雙捲軸；手機 `.mobile-tabs` 固定到底部拇指區，且編輯分頁自動隱藏樣式控制群組減少首屏壓迫。
+  - **關鍵手感與 R098/R099/R100**：`.swatch-btn`、`.mini-btn` 與手機頁首按鈕全數補齊 `≥ 44×44px` 點擊熱區並拉開刪除鍵間距；`#toast` 改為 `popover="manual"` Top Layer 顯示；分離 `undoTimer`（8 秒）避免一般提示覆蓋 `undoSnapshot`；卡片與區塊 `↑/↓` 排序及 `+ 新增` 後自動保留／導引焦點；補齊專案條列 `placeholder`；未編輯範例狀態下切換語系自動同步對應語系範例資料。
+  - **驗證結果**：`node tools/prepare-preview.mjs`（`v002` + `offline.html`）、`node --test tools/verify.mjs` **18/18 PASS**、`stability-lint.mjs resume-craft` **0 error / 0 warn**、`stability-smoke.mjs resume-craft` **5/5 gates PASS**。
+- **自動化靜態與離線驗證（2026-12-25 `v001 · Beta`）**：`node --test tools/verify.mjs` → **18/18 PASS**。
 - **無頭瀏覽器煙霧測試與 PDF 產出（2026-12-25，桌面 `1280×800` + 手機 `390×844` + `file://` 離線單檔）**：
   - 0 `console.error` / `pageerror` / 失敗請求；無水平溢位；主按鍵可見；語言選單寬度 `149px`（無截字）。
   - 預設範例於中／英文皆在 3 套模板下精準適配 **1 頁 A4 PDF**（zh-TW：Classic `80%` / Modern `64%` / Tech `80%`；en：Classic `84%` / Modern `67%` / Tech `83%`）。
